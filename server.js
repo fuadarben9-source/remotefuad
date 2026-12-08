@@ -3,9 +3,11 @@
 const http = require('http');
 const path = require('path');
 const os = require('os');
+const fs = require('fs');
 const crypto = require('crypto');
 const express = require('express');
 const { WebSocketServer, WebSocket } = require('ws');
+const { createZip } = require('./lib/zip');
 
 const PORT = Number(process.env.PORT || 3000);
 const BIND = process.env.BIND || '0.0.0.0';
@@ -56,6 +58,92 @@ function lanUrls(port) {
     }
   }
   return [...new Set(urls)];
+}
+
+function preferredLanUrl(urls) {
+  const lan = urls.filter((url) => !url.includes('localhost'));
+  const score = (url) => {
+    const match = url.match(/^http:\/\/(\d+)\.(\d+)\./);
+    if (!match) return 0;
+    const a = Number(match[1]);
+    const b = Number(match[2]);
+    if (a === 192 && b === 168) return 5;
+    if (a === 10) return 4;
+    if (a === 172 && b >= 16 && b <= 31) return 3;
+    return 1;
+  };
+  lan.sort((a, b) => score(b) - score(a));
+  return lan[0] || '';
+}
+
+function agentServerAddress(req) {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim();
+  const proto = forwardedProto || req.protocol || 'http';
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').trim();
+  const local = !host || /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+
+  if (!local) return `${proto}://${host}`;
+
+  const lan = preferredLanUrl(lanUrls(PORT));
+  return lan || `${proto}://${host || `localhost:${PORT}`}`;
+}
+
+function collectFiles(root, prefix) {
+  const out = [];
+  const stack = [{ dir: root, prefix }];
+
+  while (stack.length) {
+    const current = stack.pop();
+    for (const entry of fs.readdirSync(current.dir, { withFileTypes: true })) {
+      const full = path.join(current.dir, entry.name);
+      const name = `${current.prefix}/${entry.name}`;
+      if (entry.isDirectory()) {
+        stack.push({ dir: full, prefix: name });
+      } else if (entry.isFile()) {
+        out.push({ name, data: fs.readFileSync(full) });
+      }
+    }
+  }
+
+  return out;
+}
+
+const AGENT_DIR = path.join(__dirname, 'agent');
+const AGENT_PACKAGE_FILES = [
+  'agent.js',
+  'engine.js',
+  'engine.cs',
+  'start-agent.bat',
+  'install-agent.bat',
+  'package.json',
+  'BACA-SAYA.txt',
+];
+
+function buildAgentPackage(req) {
+  const entries = [];
+
+  for (const name of AGENT_PACKAGE_FILES) {
+    const file = path.join(AGENT_DIR, name);
+    if (!fs.existsSync(file)) {
+      throw new Error(`Berkas agent tidak ditemukan: ${name}`);
+    }
+    entries.push({ name: `fardesk-agent/${name}`, data: fs.readFileSync(file) });
+  }
+
+  entries.push({
+    name: 'fardesk-agent/server.txt',
+    data: `${agentServerAddress(req)}\r\n`,
+  });
+
+  // Sertakan dependensi ws agar agent bisa dipasang tanpa npm install.
+  const wsDir = path.join(__dirname, 'node_modules', 'ws');
+  if (fs.existsSync(path.join(wsDir, 'package.json'))) {
+    entries.push(...collectFiles(wsDir, 'fardesk-agent/node_modules/ws'));
+  }
+
+  return createZip(entries);
 }
 
 function clientIp(ws) {
@@ -124,6 +212,20 @@ app.get('/api/info', (req, res) => {
 
 app.get('/health', (req, res) => {
   res.json({ ok: true, hosts: hosts.size, uptime: Math.round(process.uptime()) });
+});
+
+app.get('/download/fardesk-agent.zip', (req, res) => {
+  try {
+    const zip = buildAgentPackage(req);
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="fardesk-agent.zip"');
+    res.setHeader('Content-Length', zip.length);
+    res.setHeader('Cache-Control', 'no-store');
+    res.end(zip);
+  } catch (err) {
+    log(`GAGAL paket agent: ${err.message}`);
+    res.status(500).type('text/plain').send(`Gagal membuat paket agent: ${err.message}`);
+  }
 });
 
 /* ------------------------------------------------------------------ */
@@ -441,6 +543,9 @@ server.listen(PORT, BIND, () => {
   for (const url of urls) {
     console.log(`  Buka: ${url}`);
   }
+  const packageUrl = preferredLanUrl(urls) || urls[0];
+  console.log('');
+  console.log(`  Paket agent : ${packageUrl}/download/fardesk-agent.zip`);
   console.log('');
   console.log('  Jalankan agent di PC/laptop yang ingin diakses:');
   console.log(`  npm run agent -- --server http://localhost:${PORT}`);

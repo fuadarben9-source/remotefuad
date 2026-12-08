@@ -1156,7 +1156,7 @@
   }
 
   els.copyAgentCmd.addEventListener('click', () => {
-    copyText(`npm run agent -- --server ${state.agentServer}`);
+    copyText(`start-agent.bat ${state.agentServer}`);
   });
 
   /* ------------------------------------------------------------------ */

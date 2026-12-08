@@ -22,6 +22,7 @@ atau port forwarding.
 - Statistik langsung: fps, bitrate, resolusi, latensi, dan durasi sesi.
 - Simpan gambar layar (snapshot), mode layar penuh, dan tombol lepas kontrol.
 - Mode **hanya lihat**, password opsional, dan `--yes` untuk auto-approve.
+- **Paket agent .zip** siap unduh dari website, lengkap dengan installer Windows satu-klik.
 - Batas percobaan kode per IP dan batas waktu persetujuan 60 detik.
 
 ---
@@ -63,9 +64,24 @@ $env:PORT=8080; npm start
 
 ---
 
-## Menjalankan agent di PC tujuan
+## Memasang agent di PC tujuan
 
-### Dari folder proyek (paling mudah)
+### Cara termudah: unduh paket dari website
+
+1. Jalankan server, lalu buka `http://IP-SERVER:3000` dari PC tujuan.
+2. Klik **Unduh paket agent (.zip)** di bagian "PC tujuan", atau buka langsung
+   `http://IP-SERVER:3000/download/fardesk-agent.zip`.
+3. Ekstrak ZIP ke folder permanen, misalnya `D:\FarDesk`.
+4. Klik dua kali `install-agent.bat`.
+   - Alamat server sudah terisi otomatis dari `server.txt`; tekan Enter jika benar.
+   - Jika Node.js belum ada, installer menawarkan pemasangan otomatis via `winget`.
+   - Installer membuat shortcut di Desktop dan menanyakan autostart saat Windows menyala.
+5. Agent berjalan dan menampilkan **KODE AKSES** 6 digit.
+
+Paket sudah menyertakan dependensi `ws`, jadi tidak perlu `npm install`. Node.js 18+ tetap
+diperlukan. ZIP dibuat langsung oleh server sehingga isinya selalu sama dengan versi terbaru.
+
+### Dari folder proyek
 
 Salin folder proyek ke PC tujuan (atau clone), lalu di folder proyek:
 
@@ -76,23 +92,6 @@ npm run agent -- --server http://192.168.1.10:3000
 
 Ganti `192.168.1.10` dengan IP PC yang menjalankan server. Jika agent dan server di PC yang
 sama, gunakan `http://localhost:3000`.
-
-### Mode standalone
-
-Unduh empat berkas berikut dari halaman web ke satu folder di PC tujuan:
-
-- `start-agent.bat`
-- `agent.js`
-- `engine.js`
-- `engine.cs`
-
-Lalu jalankan:
-
-```bat
-start-agent.bat http://192.168.1.10:3000
-```
-
-`start-agent.bat` akan memasang dependensi (`ws`) otomatis bila belum ada.
 
 ### Opsi agent
 
@@ -186,10 +185,11 @@ npm run agent -- --server https://remote.contoh.com
 
 ```text
 remote-pc/
-├─ server.js              # server Express + hub WebSocket
+├─ server.js              # server Express + hub WebSocket + endpoint ZIP agent
+├─ lib/zip.js             # pembuat paket ZIP tanpa dependency tambahan
 ├─ package.json
 ├─ public/
-│  ├─ index.html          # landing page + UI viewer
+│  ├─ index.html          # landing page + UI viewer + tombol unduh
 │  ├─ css/style.css
 │  ├─ js/app.js           # logika koneksi, render frame, input
 │  └─ favicon.svg
@@ -198,6 +198,9 @@ remote-pc/
    ├─ engine.js           # kompilasi otomatis engine C#
    ├─ engine.cs           # capture layar + injeksi input (SendInput)
    ├─ start-agent.bat     # peluncur untuk Windows
+   ├─ install-agent.bat   # installer: dependensi, shortcut, autostart
+   ├─ package.json        # manifest agent (dependensi ws)
+   ├─ BACA-SAYA.txt       # panduan singkat di dalam paket ZIP
    └─ bin/FarDeskEngine.exe (dibuat otomatis)
 ```
 

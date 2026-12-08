@@ -149,9 +149,9 @@
           <article class="step">
             <span class="step-num">01</span>
             <h3>Jalankan server &amp; agent</h3>
-            <p>Server menyajikan website. Agent di PC tujuan mendaftar dan mendapat kode akses.</p>
+            <p>Server menyajikan website. Di PC tujuan, ekstrak paket agent lalu jalankan installer.</p>
             <code>npm start</code>
-            <code>npm run agent</code>
+            <code>install-agent.bat</code>
           </article>
           <article class="step">
             <span class="step-num">02</span>
@@ -182,11 +182,15 @@
             <li>Mode <strong>hanya lihat</strong>, password, dan <strong>auto-approve</strong> opsional</li>
           </ul>
           <div class="downloads">
-            <a class="ghost" href="/agent/start-agent.bat" download>start-agent.bat</a>
-            <a class="ghost" href="/agent/agent.js" download>agent.js</a>
-            <a class="ghost" href="/agent/engine.js" download>engine.js</a>
-            <a class="ghost" href="/agent/engine.cs" download>engine.cs</a>
+            <a class="primary download-btn" href="/download/fardesk-agent.zip" download>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5"></path><path d="M4 17v3h16v-3"></path></svg>
+              Unduh paket agent (.zip)
+            </a>
           </div>
+          <p class="download-note">
+            Satu paket berisi agent, engine, installer, dan dependensi.
+            Ekstrak lalu jalankan <code>install-agent.bat</code> — alamat server sudah terisi otomatis.
+          </p>
         </div>
 
         <div class="terminal-card">
@@ -201,8 +205,11 @@
 npm install
 npm start
 
-<span class="t-comment"># 2. di PC yang ingin diakses</span>
-npm run agent -- --server <span id="agentServerUrl">http://localhost:3000</span></code></pre>
+<span class="t-comment"># 2. di PC tujuan, setelah ekstrak paket agent</span>
+install-agent.bat
+
+<span class="t-comment"># atau jalankan manual:</span>
+start-agent.bat <span id="agentServerUrl">http://localhost:3000</span></code></pre>
           <p class="terminal-note" id="serverUrls">Server: http://localhost:3000</p>
         </div>
       </section>

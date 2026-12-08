@@ -1,0 +1,66 @@
+FarDesk Agent - PC Tujuan
+=========================
+
+Paket ini membuat PC Windows Anda bisa diakses dari browser lewat FarDesk.
+
+LANGKAH CEPAT
+-------------
+1. Ekstrak seluruh isi ZIP ke satu folder (misal D:\FarDesk).
+2. Klik dua kali install-agent.bat.
+   - Jika Node.js belum ada, installer menawarkan pemasangan otomatis via winget.
+   - Alamat server sudah terisi otomatis; tekan Enter jika benar.
+3. Setelah selesai, jendela agent terbuka dan menampilkan KODE AKSES 6 digit.
+4. Di PC lain, buka alamat server FarDesk di browser, masukkan kode tersebut,
+   lalu tekan "Hubungkan".
+5. Di PC ini akan muncul pertanyaan "Izinkan koneksi ini? (y/n)".
+   Ketik y lalu Enter. Layar mulai dibagikan.
+
+MULAI LAGI NANTINYA
+-------------------
+- Klik shortcut "FarDesk Agent" di Desktop, atau
+- Jalankan start-agent.bat di folder ini.
+Kode akses baru dibuat setiap agent dijalankan.
+
+OPSI PENTING
+------------
+start-agent.bat juga menerima argumen agent, misalnya:
+
+  start-agent.bat http://192.168.1.10:3000 --view-only
+  start-agent.bat http://192.168.1.10:3000 --password "rahasia123"
+  start-agent.bat http://192.168.1.10:3000 --yes
+
+Jika alamat server tidak ditulis, isi server.txt yang dipakai. Jadi opsi saja
+juga bisa:
+
+  start-agent.bat --password "rahasia123"
+
+- --view-only        hanya berbagi layar (input dinonaktifkan)
+- --password <teks>  viewer yang mengirim password ini disetujui otomatis
+- --yes              setujui otomatis setiap koneksi (hati-hati)
+- --name <teks>      nama PC yang tampil di viewer
+
+Untuk akses tanpa perlu melihat kode, jalankan dengan --password, lalu di
+viewer buka "Tambah password" dan isi password yang sama.
+
+Alamat server tersimpan di server.txt dan boleh diedit manual kapan saja.
+
+KEAMANAN
+--------
+- Setiap koneksi harus disetujui (kecuali memakai --password atau --yes).
+- Jangan bagikan kode/password ke orang tak dikenal.
+- Jika memakai internet, akses server lewat HTTPS/WSS (reverse proxy/tunnel).
+
+CATATAN
+-------
+- Butuh Windows 10/11 dan Node.js 18+.
+- Engine layar (C#) dikompilasi otomatis saat pertama dijalankan; butuh
+  .NET Framework yang sudah tersedia di Windows 10/11.
+- Jika antivirus menandai agent/bin/FarDeskEngine.exe, tambahkan folder ini
+  ke pengecualian. Sumber engine ada di engine.cs.
+- Hanya monitor utama yang dibagikan.
+- Layar terkunci/UAC tidak dapat ditangkap.
+
+MENGHAPUS
+---------
+Hentikan agent, hapus folder ini, lalu hapus shortcut "FarDesk Agent" di
+Desktop dan di folder Startup (%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup).

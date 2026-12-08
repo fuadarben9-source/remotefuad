@@ -1,0 +1,13 @@
+{
+  "name": "fardesk-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Agent FarDesk untuk PC tujuan (Windows)",
+  "main": "agent.js",
+  "scripts": {
+    "start": "node agent.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
