@@ -98,9 +98,13 @@ REM ---------------------------------------------------------------
 REM Kode akses tetap + password (tanpa persetujuan di PC ini)
 REM ---------------------------------------------------------------
 set "AGENT_CODE=%FARDESK_CODE%"
-set "AGENT_PASSWORD=%FARDESK_PASSWORD%"
+set "PASSFILE=%~dp0.agentpass.tmp"
+set "HAS_PASSWORD="
+del /f /q "%PASSFILE%" >nul 2>nul
 
-if /i "%FARDESK_SKIP_CONFIG%"=="1" goto :config_write
+if /i "%FARDESK_SKIP_CONFIG%"=="1" (
+  goto :config_done
+)
 if not "%AGENT_CODE%"=="" (
   echo(!AGENT_CODE!| findstr /r "^[0-9][0-9][0-9][0-9][0-9][0-9]$" >nul
   if errorlevel 1 (
@@ -128,36 +132,63 @@ if errorlevel 1 (
 set "AGENT_CODE=!INPUT!"
 
 :ask_for_password
-if not "!AGENT_PASSWORD!"=="" (
-  if "!AGENT_PASSWORD:~5!"=="" (
-    echo  Password dari FARDESK_PASSWORD minimal 6 karakter.
-    set "AGENT_PASSWORD="
-  )
+if defined FARDESK_PASSWORD (
+  call :env_password
+  if not errorlevel 1 goto :config_write
 )
-if not "!AGENT_PASSWORD!"=="" goto :config_write
-set "INPUT="
-set /p INPUT=Password koneksi, minimal 6 karakter: 
-if "%INPUT:~5%"=="" (
+call :prompt_password
+goto :config_write
+
+REM Simpan password dari environment tanpa delayed expansion agar tanda "!" utuh.
+:env_password
+setlocal DisableDelayedExpansion
+set "PW=%FARDESK_PASSWORD%"
+if "%PW:~5%"=="" (
+  echo  Password dari FARDESK_PASSWORD minimal 6 karakter.
+  endlocal
+  exit /b 1
+)
+call :save_password
+endlocal
+set "HAS_PASSWORD=1"
+exit /b 0
+
+REM Minta password ke pengguna tanpa delayed expansion.
+:prompt_password
+setlocal DisableDelayedExpansion
+:prompt_password_loop
+set "PW="
+set /p "PW=Password koneksi, minimal 6 karakter: "
+if "%PW%"=="" goto :prompt_password_loop
+if "%PW:~5%"=="" (
   echo  Password minimal 6 karakter.
-  goto :ask_for_password
+  goto :prompt_password_loop
 )
-set "AGENT_PASSWORD=%INPUT%"
+call :save_password
+endlocal
+set "HAS_PASSWORD=1"
+exit /b 0
+
+:save_password
+powershell -NoProfile -Command "$v=[Environment]::GetEnvironmentVariable('PW'); $p=[Environment]::GetEnvironmentVariable('PASSFILE'); [IO.File]::WriteAllText($p,$v)"
+exit /b %errorlevel%
 
 :config_write
-if "%AGENT_CODE%"=="" goto :config_done
-node -e "require('fs').writeFileSync(process.argv[1], 'code=' + process.env.AGENT_CODE + '\r\npassword=' + process.env.AGENT_PASSWORD + '\r\n', 'utf8')" "%~dp0agent.conf"
+if not defined AGENT_CODE goto :config_done
+node -e "const fs=require('fs');const p=process.argv[1],t=process.argv[2];let pass='';try{pass=fs.readFileSync(t,'utf8').replace(/^﻿/,'');}catch{}fs.writeFileSync(p,'code='+process.env.AGENT_CODE+'\r\npassword='+pass+'\r\n','utf8');try{fs.unlinkSync(t);}catch{}" "%~dp0agent.conf" "%PASSFILE%"
 if errorlevel 1 (
   echo  Gagal menyimpan agent.conf.
   pause
   exit /b 1
 )
+del /f /q "%PASSFILE%" >nul 2>nul
 echo.
 echo  Konfigurasi disimpan: agent.conf
-echo  Kode akses : %AGENT_CODE%
-if "%AGENT_PASSWORD%"=="" (
-  echo  Password   : tidak diset
-) else (
+echo  Kode akses : !AGENT_CODE!
+if defined HAS_PASSWORD (
   echo  Password   : aktif
+) else (
+  echo  Password   : tidak diset
 )
 :config_done
 
@@ -183,21 +214,21 @@ echo   Instalasi selesai
 echo  ============================================
 echo   Folder agent : %~dp0
 echo   Server       : !SERVER!
-echo   Kode akses   : %AGENT_CODE%
-if "%AGENT_PASSWORD%"=="" (
-  echo   Password     : tidak diset
-) else (
+echo   Kode akses   : !AGENT_CODE!
+if defined HAS_PASSWORD (
   echo   Password     : aktif, tanpa persetujuan
+) else (
+  echo   Password     : tidak diset
 )
 echo.
 echo   Folder hasil ekstrak ZIP sudah tidak dipakai.
 echo   Silakan hapus folder tersebut.
 echo.
 echo   Kode akses akan muncul di jendela agent.
-if "%AGENT_PASSWORD%"=="" (
-  echo   Setujui permintaan koneksi dengan mengetik y.
-) else (
+if defined HAS_PASSWORD (
   echo   Viewer dengan kode + password langsung masuk, tanpa persetujuan.
+) else (
+  echo   Setujui permintaan koneksi dengan mengetik y.
 )
 echo.
 
