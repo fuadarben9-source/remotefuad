@@ -3,22 +3,41 @@ FarDesk Agent - PC Tujuan
 
 Paket ini membuat PC Windows Anda bisa diakses dari browser lewat FarDesk.
 
+DI MANA FILE HASIL EKSTRAK DITARUH?
+-----------------------------------
+Tidak perlu memilih folder khusus. Ekstrak ZIP di mana saja
+(misalnya folder Downloads), lalu jalankan install-agent.bat.
+
+Installer otomatis menyalin seluruh file ke folder permanen:
+
+  %LOCALAPPDATA%\FarDesk
+
+Contoh hasilnya:
+  C:\Users\NamaAnda\AppData\Local\FarDesk
+
+Setelah instalasi selesai, folder hasil ekstrak ZIP boleh dihapus.
+Yang dipakai selanjutnya adalah folder permanen di atas, dan shortcut
+"FarDesk Agent" di Desktop.
+
 LANGKAH CEPAT
 -------------
-1. Ekstrak seluruh isi ZIP ke satu folder (misal D:\FarDesk).
-2. Klik dua kali install-agent.bat.
-   - Jika Node.js belum ada, installer menawarkan pemasangan otomatis via winget.
+1. Ekstrak ZIP di mana saja (klik kanan > Extract All).
+2. Klik dua kali install-agent.bat di folder hasil ekstrak.
+   - Installer menyalin file ke %LOCALAPPDATA%\FarDesk.
+   - Jika Node.js belum ada, installer menawarkan pemasangan otomatis
+     via winget.
    - Alamat server sudah terisi otomatis; tekan Enter jika benar.
-3. Setelah selesai, jendela agent terbuka dan menampilkan KODE AKSES 6 digit.
-4. Di PC lain, buka alamat server FarDesk di browser, masukkan kode tersebut,
-   lalu tekan "Hubungkan".
+3. Setelah selesai, jendela agent terbuka dan menampilkan KODE AKSES
+   6 digit.
+4. Di PC lain, buka alamat server FarDesk di browser, masukkan kode
+   tersebut, lalu tekan "Hubungkan".
 5. Di PC ini akan muncul pertanyaan "Izinkan koneksi ini? (y/n)".
    Ketik y lalu Enter. Layar mulai dibagikan.
 
 MULAI LAGI NANTINYA
 -------------------
 - Klik shortcut "FarDesk Agent" di Desktop, atau
-- Jalankan start-agent.bat di folder ini.
+- Jalankan start-agent.bat di folder %LOCALAPPDATA%\FarDesk.
 Kode akses baru dibuat setiap agent dijalankan.
 
 OPSI PENTING
@@ -55,12 +74,14 @@ CATATAN
 - Butuh Windows 10/11 dan Node.js 18+.
 - Engine layar (C#) dikompilasi otomatis saat pertama dijalankan; butuh
   .NET Framework yang sudah tersedia di Windows 10/11.
-- Jika antivirus menandai agent/bin/FarDeskEngine.exe, tambahkan folder ini
-  ke pengecualian. Sumber engine ada di engine.cs.
+- Jika antivirus menandai folder FarDesk atau bin\FarDeskEngine.exe,
+  tambahkan folder %LOCALAPPDATA%\FarDesk ke pengecualian.
+  Sumber engine ada di engine.cs.
 - Hanya monitor utama yang dibagikan.
 - Layar terkunci/UAC tidak dapat ditangkap.
 
 MENGHAPUS
 ---------
-Hentikan agent, hapus folder ini, lalu hapus shortcut "FarDesk Agent" di
-Desktop dan di folder Startup (%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup).
+Hentikan agent, hapus folder %LOCALAPPDATA%\FarDesk, lalu hapus shortcut
+"FarDesk Agent" di Desktop dan di folder Startup
+(%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup).

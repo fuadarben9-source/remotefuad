@@ -27,6 +27,29 @@ echo Server : !SERVER!
 echo.
 
 REM ---------------------------------------------------------------
+REM Salin ke folder permanen
+REM Hasil ekstrak boleh di mana saja; installer menyalin sendiri.
+REM ---------------------------------------------------------------
+if not defined FARDESK_HOME set "FARDESK_HOME=%LOCALAPPDATA%\FarDesk"
+
+if /i not "%~dp0"=="%FARDESK_HOME%\" (
+  echo Menyalin file agent ke folder permanen:
+  echo   %FARDESK_HOME%
+  echo.
+  if not exist "%FARDESK_HOME%" mkdir "%FARDESK_HOME%" >nul 2>nul
+  xcopy "%~dp0." "%FARDESK_HOME%\" /E /I /Y /Q >nul
+  if errorlevel 1 (
+    echo Gagal menyalin file ke "%FARDESK_HOME%".
+    echo Pastikan folder tersebut bisa ditulis, lalu coba lagi.
+    pause
+    exit /b 1
+  )
+  > "%FARDESK_HOME%\server.txt" echo !SERVER!
+  call "%FARDESK_HOME%\install-agent.bat"
+  exit /b !errorlevel!
+)
+
+REM ---------------------------------------------------------------
 REM Node.js
 REM ---------------------------------------------------------------
 set "PATH=%ProgramFiles%\nodejs;%PATH%"
@@ -91,8 +114,11 @@ echo.
 echo  ============================================
 echo   Instalasi selesai
 echo  ============================================
-echo   Folder : %~dp0
-echo   Server : !SERVER!
+echo   Folder agent : %~dp0
+echo   Server       : !SERVER!
+echo.
+echo   Folder hasil ekstrak ZIP sudah tidak dipakai.
+echo   Silakan hapus folder tersebut.
 echo.
 echo   Kode akses akan muncul di jendela agent.
 echo   Setujui permintaan koneksi dengan mengetik y.

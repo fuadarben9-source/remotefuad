@@ -149,7 +149,7 @@
           <article class="step">
             <span class="step-num">01</span>
             <h3>Jalankan server &amp; agent</h3>
-            <p>Server menyajikan website. Di PC tujuan, ekstrak paket agent lalu jalankan installer.</p>
+            <p>Server menyajikan website. Di PC tujuan, ekstrak paket agent lalu jalankan installer. File otomatis disalin ke <code>%LOCALAPPDATA%\FarDesk</code>.</p>
             <code>npm start</code>
             <code>install-agent.bat</code>
           </article>
@@ -189,7 +189,10 @@
           </div>
           <p class="download-note">
             Satu paket berisi agent, engine, installer, dan dependensi.
-            Ekstrak lalu jalankan <code>install-agent.bat</code> — alamat server sudah terisi otomatis.
+            Ekstrak ZIP di mana saja (misalnya Downloads), lalu jalankan
+            <code>install-agent.bat</code>. Installer otomatis menyalin file ke
+            <code>%LOCALAPPDATA%\FarDesk</code>, jadi folder hasil ekstrak boleh dihapus.
+            Alamat server sudah terisi otomatis.
           </p>
         </div>
 

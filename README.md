@@ -71,12 +71,17 @@ $env:PORT=8080; npm start
 1. Jalankan server, lalu buka `http://IP-SERVER:3000` dari PC tujuan.
 2. Klik **Unduh paket agent (.zip)** di bagian "PC tujuan", atau buka langsung
    `http://IP-SERVER:3000/download/fardesk-agent.zip`.
-3. Ekstrak ZIP ke folder permanen, misalnya `D:\FarDesk`.
-4. Klik dua kali `install-agent.bat`.
+3. Ekstrak ZIP di mana saja — tidak perlu memilih folder khusus. Lokasi umum:
+   `Downloads\fardesk-agent` atau `D:\FarDesk`.
+4. Klik dua kali `install-agent.bat` di folder hasil ekstrak.
+   - Installer **menyalin semua file ke folder permanen** `%LOCALAPPDATA%\FarDesk`
+     (misalnya `C:\Users\NamaAnda\AppData\Local\FarDesk`).
    - Alamat server sudah terisi otomatis dari `server.txt`; tekan Enter jika benar.
    - Jika Node.js belum ada, installer menawarkan pemasangan otomatis via `winget`.
    - Installer membuat shortcut di Desktop dan menanyakan autostart saat Windows menyala.
 5. Agent berjalan dan menampilkan **KODE AKSES** 6 digit.
+6. Folder hasil ekstrak ZIP sudah tidak dipakai dan boleh dihapus. Selanjutnya cukup
+   jalankan shortcut **FarDesk Agent** di Desktop.
 
 Paket sudah menyertakan dependensi `ws`, jadi tidak perlu `npm install`. Node.js 18+ tetap
 diperlukan. ZIP dibuat langsung oleh server sehingga isinya selalu sama dengan versi terbaru.
