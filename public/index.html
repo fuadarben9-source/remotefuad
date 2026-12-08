@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FarDesk — Kendalikan PC dari jarak jauh dengan kode</title>
+  <meta name="description" content="Remote desktop berbasis browser. Jalankan agent kecil di PC tujuan, lalu kendalikan layar, mouse, dan keyboard lewat kode 6 digit.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-view="landing">
+  <div class="bg-glow" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div id="landing" class="site">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="FarDesk">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="4" width="19" height="13" rx="2.2"></rect>
+            <path d="M8 21h8M12 17v4"></path>
+            <path d="M13.4 7.2 10.2 10h3.6l-3.2 2.8"></path>
+          </svg>
+        </span>
+        <span class="brand-name">Far<strong>Desk</strong></span>
+      </a>
+
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="#cara">Cara kerja</a>
+        <a href="#agent">Agent</a>
+        <a href="#aman">Keamanan</a>
+      </nav>
+
+      <span class="server-pill" id="serverPill">
+        <i class="dot"></i>
+        <span id="serverPillText">Server aktif</span>
+      </span>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot"></span>Remote desktop dari browser</p>
+          <h1>Akses <em>PC atau laptop</em> dari jarak jauh, cukup dengan kode.</h1>
+          <p class="lede">
+            Jalankan agent kecil di komputer tujuan, buka website ini dari perangkat mana pun,
+            lalu masukkan kode akses. Layar langsung tampil di browser — lengkap dengan
+            kontrol mouse dan keyboard.
+          </p>
+          <ul class="hero-points">
+            <li><span></span>Kode 6 digit per sesi</li>
+            <li><span></span>Persetujuan manual di PC tujuan</li>
+            <li><span></span>Bisa dari LAN maupun internet</li>
+          </ul>
+
+          <div class="hero-flow" aria-hidden="true">
+            <div class="flow-node">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+              <div><strong>PC tujuan</strong><small>agent + kode</small></div>
+            </div>
+            <div class="flow-line"><i></i><span>terenkripsi sesuai jaringan</span></div>
+            <div class="flow-node">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="2.5" width="16" height="19" rx="2.4"></rect><path d="M10 18.5h4"></path></svg>
+              <div><strong>Perangkat Anda</strong><small>browser apa pun</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="connect-card" id="connectCard">
+          <div class="card-top">
+            <div>
+              <p class="card-kicker">Sesi baru</p>
+              <h2>Masukkan kode akses</h2>
+            </div>
+            <button class="ghost small" id="pasteCodeBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="3" width="12" height="16" rx="2"></rect><path d="M16 21H6a2 2 0 0 1-2-2V7"></path></svg>
+              Tempel
+            </button>
+          </div>
+
+          <div class="code-boxes" id="codeBoxes" aria-label="Kode akses 6 digit">
+            <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="1" aria-label="Digit 1" autofocus>
+            <input type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 2">
+            <input type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 3">
+            <input type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 4">
+            <input type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 5">
+            <input type="text" inputmode="numeric" autocomplete="off" maxlength="1" aria-label="Digit 6">
+          </div>
+
+          <button class="password-toggle" id="passwordToggle" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2.4"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            Sesi memakai password?
+            <span id="passwordToggleText">Tambah</span>
+          </button>
+
+          <div class="password-field" id="passwordWrap" hidden>
+            <label for="passwordInput">Password sesi</label>
+            <input id="passwordInput" type="password" autocomplete="off" placeholder="Kosongkan jika tidak ada">
+          </div>
+
+          <button class="primary" id="connectBtn" type="button">
+            <span class="btn-label">Hubungkan</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+          </button>
+
+          <div class="connect-status" id="connectStatus" hidden>
+            <span class="spinner"></span>
+            <span id="connectStatusText">Menghubungkan…</span>
+          </div>
+
+          <p class="card-error" id="cardError" role="alert" hidden></p>
+          <p class="card-note" id="cardNote">Kode ditampilkan di jendela agent PC tujuan. Setiap koneksi baru harus disetujui di sana.</p>
+
+          <button class="last-code" id="lastCodeBtn" type="button" hidden></button>
+        </div>
+      </section>
+
+      <section class="feature-row" aria-label="Fitur utama">
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="13" rx="2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+          </span>
+          <h3>Layar langsung</h3>
+          <p>Frame JPEG ringan mengalir ke browser. Atur kualitas sesuai kecepatan jaringan.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4l7.5 16 2.2-6.3L20 11.5 4 4z"></path></svg>
+          </span>
+          <h3>Mouse &amp; keyboard</h3>
+          <p>Klik, scroll, seret, dan mengetik langsung ke PC tujuan. Termasuk shortcut seperti Ctrl+C.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"></path><path d="M9.2 12.2l2 2 3.6-4"></path></svg>
+          </span>
+          <h3>Disetujui pemilik</h3>
+          <p>Tidak ada koneksi diam-diam: agent menampilkan kode dan meminta persetujuan tiap sesi.</p>
+        </article>
+      </section>
+
+      <section class="section" id="cara">
+        <div class="section-head">
+          <p class="eyebrow">Cara kerja</p>
+          <h2>Tiga langkah, langsung terkendali.</h2>
+          <p>Server dan agent berjalan di Windows. Viewer bisa dibuka dari Windows, macOS, Linux, atau ponsel.</p>
+        </div>
+        <div class="steps">
+          <article class="step">
+            <span class="step-num">01</span>
+            <h3>Jalankan server &amp; agent</h3>
+            <p>Server menyajikan website. Agent di PC tujuan mendaftar dan mendapat kode akses.</p>
+            <code>npm start</code>
+            <code>npm run agent</code>
+          </article>
+          <article class="step">
+            <span class="step-num">02</span>
+            <h3>Masukkan kode</h3>
+            <p>Buka website dari perangkat lain, ketik 6 digit yang tampil di terminal agent.</p>
+            <code>482 913</code>
+          </article>
+          <article class="step">
+            <span class="step-num">03</span>
+            <h3>Setujui &amp; kendalikan</h3>
+            <p>Pemilik PC menekan <em>y</em> di terminal. Layar muncul dan kontrol aktif.</p>
+            <code>Izinkan koneksi? (y/n)</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="section agent-section" id="agent">
+        <div class="agent-copy">
+          <p class="eyebrow">PC tujuan</p>
+          <h2>Pasang agent di komputer yang ingin diakses.</h2>
+          <p class="section-text">
+            Agent FarDesk hanya membutuhkan Node.js dan .NET Framework bawaan Windows.
+            Tidak perlu membuka port masuk di PC tujuan — agent menghubungi server.
+          </p>
+          <ul class="checklist">
+            <li>Windows 10/11 dengan Node.js 18 atau lebih baru</li>
+            <li>Dukungan multi-monitor? Saat ini monitor utama</li>
+            <li>Mode <strong>hanya lihat</strong>, password, dan <strong>auto-approve</strong> opsional</li>
+          </ul>
+          <div class="downloads">
+            <a class="ghost" href="/agent/start-agent.bat" download>start-agent.bat</a>
+            <a class="ghost" href="/agent/agent.js" download>agent.js</a>
+            <a class="ghost" href="/agent/engine.js" download>engine.js</a>
+            <a class="ghost" href="/agent/engine.cs" download>engine.cs</a>
+          </div>
+        </div>
+
+        <div class="terminal-card">
+          <div class="terminal-bar">
+            <span class="t-dot red"></span>
+            <span class="t-dot yellow"></span>
+            <span class="t-dot green"></span>
+            <em>terminal</em>
+            <button class="ghost tiny" id="copyAgentCmd" type="button">Salin perintah agent</button>
+          </div>
+          <pre class="terminal-body"><code><span class="t-comment"># 1. di PC yang menjalankan server</span>
+npm install
+npm start
+
+<span class="t-comment"># 2. di PC yang ingin diakses</span>
+npm run agent -- --server <span id="agentServerUrl">http://localhost:3000</span></code></pre>
+          <p class="terminal-note" id="serverUrls">Server: http://localhost:3000</p>
+        </div>
+      </section>
+
+      <section class="section" id="aman">
+        <div class="security-card">
+          <div class="security-head">
+            <p class="eyebrow">Keamanan</p>
+            <h2>Kendali tetap di tangan pemilik PC.</h2>
+            <p>FarDesk dibuat untuk akses tepercaya antar perangkat sendiri atau tim. Beberapa lapisan pengaman:</p>
+          </div>
+          <div class="security-grid">
+            <div class="security-item">
+              <h3>Persetujuan tiap sesi</h3>
+              <p>Agent menampilkan detail koneksi dan menunggu jawaban <em>y</em>. Tanpa persetujuan, tidak ada frame yang dikirim.</p>
+            </div>
+            <div class="security-item">
+              <h3>Kode acak sekali pakai</h3>
+              <p>Kode dibuat baru setiap agent dijalankan dan tidak bisa dipakai dua pengguna sekaligus.</p>
+            </div>
+            <div class="security-item">
+              <h3>Batas percobaan</h3>
+              <p>Percobaan kode dibatasi per alamat IP, dan permintaan persetujuan kedaluwarsa dalam 60 detik.</p>
+            </div>
+            <div class="security-item warn">
+              <h3>Untuk internet</h3>
+              <p>Gunakan HTTPS/WSS (reverse proxy atau tunnel) agar kode dan input tidak lewat koneksi polos. Jangan bagikan kode ke orang tak dikenal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-brand">
+        <span class="brand-mark small" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="4" width="19" height="13" rx="2.2"></rect><path d="M8 21h8M12 17v4"></path></svg>
+        </span>
+        <span>FarDesk</span>
+      </div>
+      <p>Remote desktop sederhana untuk PC sendiri. Dibuat dengan Node.js, WebSocket, dan C#.</p>
+    </footer>
+  </div>
+
+  <div id="viewer" class="viewer" hidden>
+    <header class="viewer-bar">
+      <div class="viewer-id">
+        <span class="live-dot" aria-hidden="true"></span>
+        <div class="viewer-id-text">
+          <strong id="vHostName">PC</strong>
+          <span class="mono" id="vCodeLabel">—</span>
+        </div>
+      </div>
+
+      <div class="viewer-tools">
+        <span class="mode-pill" id="vMode">Mengontrol</span>
+        <label class="select-wrap">
+          <span>Kualitas</span>
+          <select id="qualitySelect">
+            <option value="fast">Cepat</option>
+            <option value="balanced" selected>Seimbang</option>
+            <option value="sharp">Tajam</option>
+          </select>
+        </label>
+        <button class="tool" id="pasteTextBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="8" y="3" width="12" height="16" rx="2"></rect><path d="M16 21H6a2 2 0 0 1-2-2V7"></path></svg>
+          Tempel teks
+        </button>
+        <button class="tool icon-only" id="snapshotBtn" type="button" title="Simpan gambar layar" aria-label="Simpan gambar layar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z"></path><circle cx="12" cy="13" r="3.4"></circle></svg>
+        </button>
+        <button class="tool icon-only" id="fullscreenBtn" type="button" title="Layar penuh" aria-label="Layar penuh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5"></path></svg>
+        </button>
+        <button class="tool danger" id="disconnectBtn" type="button">Putuskan</button>
+      </div>
+    </header>
+
+    <div class="stage" id="stage" tabindex="0" aria-label="Layar PC tujuan">
+      <canvas id="screenCanvas"></canvas>
+
+      <div class="stage-overlay" id="stageOverlay">
+        <div class="overlay-inner">
+          <span class="spinner big" id="stageSpinner"></span>
+          <h2 id="overlayTitle">Menyiapkan layar…</h2>
+          <p id="overlayText">Menunggu frame pertama dari PC tujuan.</p>
+          <button class="primary small" id="overlayAction" type="button" hidden>Kembali ke beranda</button>
+        </div>
+      </div>
+
+      <div class="control-badge" id="controlBadge">
+        <span class="live-dot small"></span>
+        Kontrol aktif — tekan <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Q</kbd> untuk lepas
+      </div>
+    </div>
+
+    <footer class="viewer-foot">
+      <div class="stats">
+        <span class="stat"><b id="statFps">0</b> fps</span>
+        <span class="stat"><b id="statRate">0</b> Mbps</span>
+        <span class="stat" id="statRes">—</span>
+        <span class="stat">latensi <b id="statPing">—</b></span>
+        <span class="stat timer" id="statTimer">00:00</span>
+      </div>
+      <div class="foot-actions">
+        <span class="control-hint" id="controlHint">Kontrol aktif · Ctrl+Alt+Shift+Q untuk lepas</span>
+        <button class="tool" id="keyboardBtn" type="button">Keyboard: aktif</button>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="textDialog" class="dialog">
+    <div class="dialog-head">
+      <h3>Kirim teks ke PC tujuan</h3>
+      <button class="icon-btn" id="closeTextDialog" type="button" aria-label="Tutup">×</button>
+    </div>
+    <p class="dialog-text">Teks akan diketik otomatis di PC tujuan. Berguna untuk menempel password atau perintah panjang.</p>
+    <textarea id="textPayload" rows="6" placeholder="Tempel atau tulis teks di sini…" spellcheck="false"></textarea>
+    <div class="dialog-actions">
+      <button class="ghost" id="readClipboardBtn" type="button">Tempel dari clipboard</button>
+      <button class="primary" id="sendTextBtn" type="button">Kirim teks</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <noscript>
+    <p style="padding:24px;color:#fff;background:#111">FarDesk membutuhkan JavaScript untuk terhubung ke sesi remote.</p>
+  </noscript>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
