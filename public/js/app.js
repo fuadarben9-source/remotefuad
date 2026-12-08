@@ -366,6 +366,10 @@
   /* Connection                                                         */
   /* ------------------------------------------------------------------ */
 
+  function currentPassword() {
+    return els.passwordInput.value;
+  }
+
   function startConnection() {
     if (state.connecting) return;
 
@@ -378,7 +382,7 @@
       return;
     }
 
-    const password = els.passwordWrap.hidden ? '' : els.passwordInput.value;
+    const password = currentPassword();
     hideError();
     saveLastCode(code);
     closeSocket();
@@ -1187,8 +1191,22 @@
     updateFilledState();
 
     const params = new URLSearchParams(location.search);
-    const presetCode = String(params.get('code') || '').replace(/\D/g, '').slice(0, boxes.length);
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const presetCode = String(params.get('code') || hashParams.get('code') || '')
+      .replace(/\D/g, '')
+      .slice(0, boxes.length);
     if (presetCode.length) fillCodeBoxes(presetCode);
+
+    const presetPassword = String(params.get('password') || hashParams.get('password') || '')
+      .slice(0, 128);
+    if (presetPassword) {
+      els.passwordInput.value = presetPassword;
+      toast('Kode dan password terisi dari tautan. Tekan Hubungkan.');
+    }
+
+    if (location.hash) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
 
     refreshServerInfo();
     infoTimer = setInterval(refreshServerInfo, 20_000);

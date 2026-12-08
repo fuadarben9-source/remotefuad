@@ -14,7 +14,8 @@ atau port forwarding.
 
 ## Fitur
 
-- Kode akses 6 digit acak untuk setiap sesi, dengan persetujuan manual di PC tujuan.
+- Kode akses 6 digit (acak per sesi atau **tetap** lewat `agent.conf`), dengan persetujuan
+  manual di PC tujuan atau **password** untuk masuk tanpa persetujuan.
 - Kontrol mouse (gerak, klik kiri/tengah/kanan, scroll) dan keyboard penuh.
 - Keyboard mendukung karakter Unicode (huruf, angka, simbol) dan pintasan Ctrl/Alt/Shift/Win.
 - Kirim teks sekaligus lewat dialog "Kirim teks" (berguna untuk password panjang).
@@ -77,14 +78,38 @@ $env:PORT=8080; npm start
    - Installer **menyalin semua file ke folder permanen** `%LOCALAPPDATA%\FarDesk`
      (misalnya `C:\Users\NamaAnda\AppData\Local\FarDesk`).
    - Alamat server sudah terisi otomatis dari `server.txt`; tekan Enter jika benar.
+   - Installer meminta **kode akses tetap 6 digit** dan **password** pilihan Anda.
+     Keduanya disimpan di `agent.conf`, sehingga kode tidak berubah setiap agent menyala.
    - Jika Node.js belum ada, installer menawarkan pemasangan otomatis via `winget`.
    - Installer membuat shortcut di Desktop dan menanyakan autostart saat Windows menyala.
-5. Agent berjalan dan menampilkan **KODE AKSES** 6 digit.
+5. Agent berjalan dan menampilkan kode akses tetap. Buka tautan cepat yang tercetak,
+   atau masukkan kode + password di browser.
 6. Folder hasil ekstrak ZIP sudah tidak dipakai dan boleh dihapus. Selanjutnya cukup
    jalankan shortcut **FarDesk Agent** di Desktop.
 
 Paket sudah menyertakan dependensi `ws`, jadi tidak perlu `npm install`. Node.js 18+ tetap
 diperlukan. ZIP dibuat langsung oleh server sehingga isinya selalu sama dengan versi terbaru.
+
+### Kode tetap + password (tanpa persetujuan di PC tujuan)
+
+Secara bawaan setiap koneksi harus disetujui dengan mengetik `y` di terminal agent. Untuk
+menghilangkan persetujuan itu, gunakan kode tetap dan password:
+
+```ini
+# agent.conf (satu folder dengan agent.js)
+code=123456
+password=rahasia123
+```
+
+- Agent selalu memakai kode `123456`; kode tidak diacak lagi.
+- Viewer yang mengirim password `rahasia123` **langsung tersambung** tanpa pertanyaan.
+- Jika password salah/kosong, permintaan tetap ditanyakan di terminal (pengaman).
+- Agent mencetak tautan cepat berisi kode + password, misalnya:
+  `http://192.168.1.10:3000/#code=123456&password=rahasia123`
+  Buka tautan itu, lalu tekan **Hubungkan**.
+
+Nilai di `agent.conf` bisa ditimpa argumen CLI. Password adalah satu-satunya penghalang,
+jadi gunakan password yang kuat dan jangan bagikan tautan cepat ke orang tak dikenal.
 
 ### Dari folder proyek
 
@@ -103,7 +128,7 @@ sama, gunakan `http://localhost:3000`.
 ```text
 --server <url>     Alamat server FarDesk (default http://localhost:3000)
 --name <teks>      Nama PC yang tampil di viewer
---code <angka>     Pakai kode tetap (minimal 4 digit)
+--code <angka>     Pakai kode tetap (6 digit)
 --password <teks>  Setujui otomatis jika viewer mengirim password ini
 --yes              Setujui otomatis setiap koneksi (gunakan hati-hati)
 --view-only        Hanya berbagi layar, mouse/keyboard dinonaktifkan
@@ -141,8 +166,10 @@ Tips saat mengontrol:
 
 ## Keamanan
 
-- Setiap sesi memakai kode acak baru dan harus disetujui pemilik PC tujuan.
-- Tanpa persetujuan, tidak ada frame layar yang dikirim.
+- Secara bawaan setiap sesi memakai kode acak dan harus disetujui pemilik PC tujuan.
+- Dengan kode tetap + password di `agent.conf`, viewer yang mengirim password benar langsung
+  tersambung tanpa persetujuan.
+- Tanpa persetujuan atau password yang benar, tidak ada frame layar yang dikirim.
 - Permintaan persetujuan kedaluwarsa dalam **60 detik**.
 - Percobaan kode dibatasi **12 kali per menit per alamat IP**.
 - Hanya satu viewer per PC pada satu waktu.
@@ -228,8 +255,9 @@ remote-pc/
 ## Troubleshooting
 
 **Kode tidak ditemukan.**
-Pastikan agent masih berjalan dan kode yang dimasukkan sama. Kode berganti setiap agent
-dijalankan ulang; jika server dimulai ulang, agent akan menyambung lagi dengan kode baru.
+Pastikan agent masih berjalan dan kode yang dimasukkan sama. Kode acak berganti setiap agent
+dijalankan ulang; kode tetap di `agent.conf` tidak berubah. Jika server dimulai ulang, agent
+akan menyambung lagi (kode tetap tetap sama).
 
 **Agent tidak bisa menyambung ke server.**
 Periksa alamat `--server`, pastikan server berjalan, dan Windows Firewall mengizinkan port
@@ -263,8 +291,10 @@ Set `PORT` lain, misalnya `$env:PORT=8080; npm start`.
 - Belum ada transfer file, audio, atau sinkronisasi clipboard otomatis.
 - Tidak dapat mengirim **Ctrl+Alt+Del** atau berinteraksi dengan layar UAC yang aman.
 - Kualitas disesuaikan untuk jaringan lokal; untuk internet gunakan kualitas **Cepat/Seimbang**.
-- Kode akses disimpan di memori server; memulai ulang server akan memutus sesi dan memberi kode baru.
-- Belum ada akun/persistent login: keamanan bergantung pada kode sesi + persetujuan pemilik PC.
+- Kode akses disimpan di memori server; memulai ulang server akan memutus sesi. Kode acak
+  dibuat ulang, sedangkan kode tetap di `agent.conf` tidak berubah.
+- Belum ada akun/persistent login: keamanan bergantung pada kode + password/persetujuan
+  pemilik PC.
 
 ---
 

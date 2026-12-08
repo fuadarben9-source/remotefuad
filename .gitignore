@@ -3,3 +3,4 @@ npm-debug.log*
 .env
 *.log
 agent/bin/
+agent/agent.conf

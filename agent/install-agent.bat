@@ -37,7 +37,7 @@ if /i not "%~dp0"=="%FARDESK_HOME%\" (
   echo   %FARDESK_HOME%
   echo.
   if not exist "%FARDESK_HOME%" mkdir "%FARDESK_HOME%" >nul 2>nul
-  xcopy "%~dp0." "%FARDESK_HOME%\" /E /I /Y /Q >nul
+  xcopy "%~dp0." "%FARDESK_HOME%\" /E /I /Y /Q >nul 2>nul <nul
   if errorlevel 1 (
     echo Gagal menyalin file ke "%FARDESK_HOME%".
     echo Pastikan folder tersebut bisa ditulis, lalu coba lagi.
@@ -95,6 +95,73 @@ if not exist "node_modules\ws\package.json" (
 )
 
 REM ---------------------------------------------------------------
+REM Kode akses tetap + password (tanpa persetujuan di PC ini)
+REM ---------------------------------------------------------------
+set "AGENT_CODE=%FARDESK_CODE%"
+set "AGENT_PASSWORD=%FARDESK_PASSWORD%"
+
+if /i "%FARDESK_SKIP_CONFIG%"=="1" goto :config_write
+if not "%AGENT_CODE%"=="" (
+  echo(!AGENT_CODE!| findstr /r "^[0-9][0-9][0-9][0-9][0-9][0-9]$" >nul
+  if errorlevel 1 (
+    echo  Kode akses dari FARDESK_CODE harus tepat 6 angka.
+    set "AGENT_CODE="
+  )
+)
+if not "!AGENT_CODE!"=="" goto :ask_for_password
+
+echo.
+echo  Kode akses tetap + password
+echo  ---------------------------------------------
+echo  Dengan kode tetap dan password, viewer yang mengirim
+echo  password benar langsung tersambung tanpa persetujuan
+echo  di PC ini.
+echo.
+:ask_for_code
+set "INPUT="
+set /p INPUT=Kode akses tetap, 6 digit: 
+echo(!INPUT!| findstr /r "^[0-9][0-9][0-9][0-9][0-9][0-9]$" >nul
+if errorlevel 1 (
+  echo  Kode harus tepat 6 angka.
+  goto :ask_for_code
+)
+set "AGENT_CODE=!INPUT!"
+
+:ask_for_password
+if not "!AGENT_PASSWORD!"=="" (
+  if "!AGENT_PASSWORD:~5!"=="" (
+    echo  Password dari FARDESK_PASSWORD minimal 6 karakter.
+    set "AGENT_PASSWORD="
+  )
+)
+if not "!AGENT_PASSWORD!"=="" goto :config_write
+set "INPUT="
+set /p INPUT=Password koneksi, minimal 6 karakter: 
+if "%INPUT:~5%"=="" (
+  echo  Password minimal 6 karakter.
+  goto :ask_for_password
+)
+set "AGENT_PASSWORD=%INPUT%"
+
+:config_write
+if "%AGENT_CODE%"=="" goto :config_done
+node -e "require('fs').writeFileSync(process.argv[1], 'code=' + process.env.AGENT_CODE + '\r\npassword=' + process.env.AGENT_PASSWORD + '\r\n', 'utf8')" "%~dp0agent.conf"
+if errorlevel 1 (
+  echo  Gagal menyimpan agent.conf.
+  pause
+  exit /b 1
+)
+echo.
+echo  Konfigurasi disimpan: agent.conf
+echo  Kode akses : %AGENT_CODE%
+if "%AGENT_PASSWORD%"=="" (
+  echo  Password   : tidak diset
+) else (
+  echo  Password   : aktif
+)
+:config_done
+
+REM ---------------------------------------------------------------
 REM Shortcut + autostart
 REM ---------------------------------------------------------------
 if /i not "%FARDESK_SKIP_SHORTCUT%"=="1" (
@@ -116,12 +183,22 @@ echo   Instalasi selesai
 echo  ============================================
 echo   Folder agent : %~dp0
 echo   Server       : !SERVER!
+echo   Kode akses   : %AGENT_CODE%
+if "%AGENT_PASSWORD%"=="" (
+  echo   Password     : tidak diset
+) else (
+  echo   Password     : aktif, tanpa persetujuan
+)
 echo.
 echo   Folder hasil ekstrak ZIP sudah tidak dipakai.
 echo   Silakan hapus folder tersebut.
 echo.
 echo   Kode akses akan muncul di jendela agent.
-echo   Setujui permintaan koneksi dengan mengetik y.
+if "%AGENT_PASSWORD%"=="" (
+  echo   Setujui permintaan koneksi dengan mengetik y.
+) else (
+  echo   Viewer dengan kode + password langsung masuk, tanpa persetujuan.
+)
 echo.
 
 if /i "%FARDESK_SKIP_LAUNCH%"=="1" (

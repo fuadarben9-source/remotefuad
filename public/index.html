@@ -109,7 +109,7 @@
           </div>
 
           <p class="card-error" id="cardError" role="alert" hidden></p>
-          <p class="card-note" id="cardNote">Kode ditampilkan di jendela agent PC tujuan. Setiap koneksi baru harus disetujui di sana.</p>
+          <p class="card-note" id="cardNote">Kode ditampilkan di jendela agent PC tujuan. Isi juga password jika agent memakainya; tanpa password, koneksi harus disetujui di sana.</p>
 
           <button class="last-code" id="lastCodeBtn" type="button" hidden></button>
         </div>
@@ -134,8 +134,8 @@
           <span class="feature-icon">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"></path><path d="M9.2 12.2l2 2 3.6-4"></path></svg>
           </span>
-          <h3>Disetujui pemilik</h3>
-          <p>Tidak ada koneksi diam-diam: agent menampilkan kode dan meminta persetujuan tiap sesi.</p>
+          <h3>Disetujui pemilik atau password</h3>
+          <p>Tidak ada koneksi diam-diam: agent meminta persetujuan tiap sesi, atau memeriksa password yang Anda tetapkan.</p>
         </article>
       </section>
 
@@ -192,7 +192,8 @@
             Ekstrak ZIP di mana saja (misalnya Downloads), lalu jalankan
             <code>install-agent.bat</code>. Installer otomatis menyalin file ke
             <code>%LOCALAPPDATA%\FarDesk</code>, jadi folder hasil ekstrak boleh dihapus.
-            Alamat server sudah terisi otomatis.
+            Isi kode akses tetap 6 digit + password agar koneksi tidak perlu persetujuan
+            di PC tujuan; agent akan mencetak tautan cepat yang sudah terisi keduanya.
           </p>
         </div>
 
@@ -226,12 +227,12 @@ start-agent.bat <span id="agentServerUrl">http://localhost:3000</span></code></p
           </div>
           <div class="security-grid">
             <div class="security-item">
-              <h3>Persetujuan tiap sesi</h3>
-              <p>Agent menampilkan detail koneksi dan menunggu jawaban <em>y</em>. Tanpa persetujuan, tidak ada frame yang dikirim.</p>
+              <h3>Persetujuan atau password</h3>
+              <p>Agent menampilkan detail koneksi dan menunggu jawaban <em>y</em>. Jika kode tetap + password dipakai, hanya password yang benar yang langsung diterima.</p>
             </div>
             <div class="security-item">
-              <h3>Kode acak sekali pakai</h3>
-              <p>Kode dibuat baru setiap agent dijalankan dan tidak bisa dipakai dua pengguna sekaligus.</p>
+              <h3>Kode akses 6 digit</h3>
+              <p>Kode acak dibuat baru setiap agent dijalankan, atau pakai kode tetap. Satu kode hanya bisa dipakai satu sesi.</p>
             </div>
             <div class="security-item">
               <h3>Batas percobaan</h3>
@@ -239,7 +240,7 @@ start-agent.bat <span id="agentServerUrl">http://localhost:3000</span></code></p
             </div>
             <div class="security-item warn">
               <h3>Untuk internet</h3>
-              <p>Gunakan HTTPS/WSS (reverse proxy atau tunnel) agar kode dan input tidak lewat koneksi polos. Jangan bagikan kode ke orang tak dikenal.</p>
+              <p>Gunakan HTTPS/WSS (reverse proxy atau tunnel) agar kode, password, dan input tidak lewat koneksi polos. Jangan bagikan kode/tautan cepat ke orang tak dikenal.</p>
             </div>
           </div>
         </div>

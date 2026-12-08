@@ -26,48 +26,59 @@ LANGKAH CEPAT
    - Installer menyalin file ke %LOCALAPPDATA%\FarDesk.
    - Jika Node.js belum ada, installer menawarkan pemasangan otomatis
      via winget.
-   - Alamat server sudah terisi otomatis; tekan Enter jika benar.
-3. Setelah selesai, jendela agent terbuka dan menampilkan KODE AKSES
-   6 digit.
-4. Di PC lain, buka alamat server FarDesk di browser, masukkan kode
-   tersebut, lalu tekan "Hubungkan".
-5. Di PC ini akan muncul pertanyaan "Izinkan koneksi ini? (y/n)".
-   Ketik y lalu Enter. Layar mulai dibagikan.
+   - Masukkan KODE AKSES TETAP 6 digit dan PASSWORD pilihan Anda.
+     Keduanya disimpan di agent.conf dan dipakai setiap agent menyala.
+3. Setelah selesai, jendela agent terbuka dan menampilkan kode akses
+   yang sama seperti yang Anda isi tadi.
+4. Buka tautan cepat yang tercetak di jendela agent, atau buka alamat
+   server FarDesk lalu masukkan kode + password.
+5. Jika password benar, viewer langsung tersambung TANPA pertanyaan
+   persetujuan di PC ini.
 
-MULAI LAGI NANTINYA
--------------------
-- Klik shortcut "FarDesk Agent" di Desktop, atau
-- Jalankan start-agent.bat di folder %LOCALAPPDATA%\FarDesk.
-Kode akses baru dibuat setiap agent dijalankan.
+TANPA PERSETUJUAN DI PC TUJUAN
+------------------------------
+Agar tidak ada pertanyaan "Izinkan koneksi ini?" di PC ini, agent harus
+punya password. Installer sudah mengaturnya untuk Anda.
+
+- Kode akses tetap dan password disimpan di:
+    %LOCALAPPDATA%\FarDesk\agent.conf
+- Isi file tersebut:
+    code=123456
+    password=rahasia123
+- Viewer wajib mengirim password yang sama. Jika password salah atau
+  kosong, permintaan akan tetap ditanyakan di terminal ini.
+- Agent mencetak "tautan cepat" yang sudah berisi kode + password,
+  misalnya:
+    http://192.168.1.10:3000/#code=123456&password=rahasia123
+  Buka tautan itu di perangkat lain, lalu tekan Hubungkan.
+
+MENGUBAH KODE / PASSWORD
+------------------------
+Edit agent.conf di folder %LOCALAPPDATA%\FarDesk, ubah baris code dan
+password, lalu jalankan ulang agent. Kode harus tepat 6 angka.
 
 OPSI PENTING
 ------------
 start-agent.bat juga menerima argumen agent, misalnya:
 
-  start-agent.bat http://192.168.1.10:3000 --view-only
-  start-agent.bat http://192.168.1.10:3000 --password "rahasia123"
-  start-agent.bat http://192.168.1.10:3000 --yes
-
-Jika alamat server tidak ditulis, isi server.txt yang dipakai. Jadi opsi saja
-juga bisa:
-
+  start-agent.bat --view-only
   start-agent.bat --password "rahasia123"
+  start-agent.bat --yes
 
 - --view-only        hanya berbagi layar (input dinonaktifkan)
-- --password <teks>  viewer yang mengirim password ini disetujui otomatis
-- --yes              setujui otomatis setiap koneksi (hati-hati)
+- --password <teks>  setujui otomatis jika viewer mengirim password ini
+- --yes              setujui otomatis SEMUA koneksi (hati-hati)
 - --name <teks>      nama PC yang tampil di viewer
 
-Untuk akses tanpa perlu melihat kode, jalankan dengan --password, lalu di
-viewer buka "Tambah password" dan isi password yang sama.
-
-Alamat server tersimpan di server.txt dan boleh diedit manual kapan saja.
+Jika alamat server tidak ditulis, isi server.txt yang dipakai. Argumen
+menimpa nilai yang ada di agent.conf.
 
 KEAMANAN
 --------
-- Setiap koneksi harus disetujui (kecuali memakai --password atau --yes).
-- Jangan bagikan kode/password ke orang tak dikenal.
-- Jika memakai internet, akses server lewat HTTPS/WSS (reverse proxy/tunnel).
+- Password adalah satu-satunya penghalang. Gunakan password yang kuat
+  dan jangan bagikan kode/tautan cepat ke orang tak dikenal.
+- Dengan --yes, siapa pun yang tahu kodenya bisa masuk tanpa password.
+- Jika memakai internet, akses server lewat HTTPS/WSS (reverse proxy).
 
 CATATAN
 -------

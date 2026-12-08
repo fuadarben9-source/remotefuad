@@ -8,6 +8,8 @@
  */
 
 const os = require('os');
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const readline = require('readline');
@@ -15,6 +17,7 @@ const WebSocket = require('ws');
 const { ensureEngine } = require('./engine');
 
 const VERSION = '1.0.0';
+const CONFIG = loadConfig(path.join(__dirname, 'agent.conf'));
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help || args.h) {
@@ -22,11 +25,24 @@ if (args.help || args.h) {
   process.exit(0);
 }
 
-const SERVER = normalizeServer(args.server || process.env.FARDESK_SERVER || 'http://localhost:3000');
-const NAME = String(args.name || process.env.FARDESK_NAME || os.hostname()).slice(0, 60);
-const PASSWORD = args.password ? String(args.password) : '';
-const VIEW_ONLY = Boolean(args['view-only']);
-const AUTO_APPROVE = Boolean(args.yes || args['auto-approve']);
+const SERVER = normalizeServer(
+  args.server || process.env.FARDESK_SERVER || CONFIG.server || 'http://localhost:3000'
+);
+const NAME = String(
+  args.name || process.env.FARDESK_NAME || CONFIG.name || os.hostname()
+).slice(0, 60);
+const PASSWORD =
+  args.password !== undefined
+    ? String(args.password)
+    : String(process.env.FARDESK_PASSWORD || CONFIG.password || '');
+const RAW_FIXED_CODE = String(
+  args.code || process.env.FARDESK_CODE || CONFIG.code || ''
+).replace(/\D/g, '');
+const FIXED_CODE = RAW_FIXED_CODE.length === 6 ? RAW_FIXED_CODE : '';
+const VIEW_ONLY = Boolean(args['view-only'] || isOn(CONFIG['view-only']));
+const AUTO_APPROVE = Boolean(
+  args.yes || args['auto-approve'] || isOn(CONFIG.yes) || isOn(CONFIG['auto-approve'])
+);
 const VERBOSE = Boolean(args.verbose || args.v);
 
 const rl = process.stdin.isTTY
@@ -66,6 +82,31 @@ function parseArgs(argv) {
   return out;
 }
 
+function loadConfig(file) {
+  const out = {};
+  let text;
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch {
+    return out;
+  }
+
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith('#') || line.startsWith(';')) continue;
+    const eq = line.indexOf('=');
+    if (eq <= 0) continue;
+    const key = line.slice(0, eq).trim().toLowerCase();
+    const value = line.slice(eq + 1).trim();
+    if (key) out[key] = value;
+  }
+  return out;
+}
+
+function isOn(value) {
+  return /^(1|true|yes|ya|on)$/i.test(String(value || '').trim());
+}
+
 function normalizeServer(value) {
   let s = String(value || '').trim();
   if (!/^https?:\/\//i.test(s)) s = `http://${s}`;
@@ -82,12 +123,18 @@ Pemakaian:
 Opsi:
   --server <url>     Alamat server FarDesk (default http://localhost:3000)
   --name <teks>      Nama PC yang tampil di viewer
-  --code <angka>     Pakai kode tetap (minimal 4 digit)
+  --code <angka>     Pakai kode tetap (6 digit)
   --password <teks>  Setujui otomatis jika viewer mengirim password ini
   --yes              Setujui otomatis setiap koneksi (gunakan hati-hati)
   --view-only        Hanya berbagi layar, mouse/keyboard dinonaktifkan
   --verbose          Tampilkan log engine
   --help             Tampilkan bantuan ini
+
+Konfigurasi tetap:
+  Simpan opsi di agent.conf (satu folder dengan agent.js), misalnya:
+    code=123456
+    password=rahasia123
+  Nilai dari argumen tetap menimpa isi agent.conf.
 
 Contoh:
   npm run agent -- --server http://192.168.1.10:3000 --name "Laptop Kantor"
@@ -122,10 +169,25 @@ function printBanner(code, name) {
   console.log(`  ${line}`);
   console.log('');
   console.log('  Buka website FarDesk di browser, lalu masukkan kode di atas.');
-  console.log('  Setiap koneksi baru harus Anda setujui di terminal ini.');
+  if (PASSWORD) {
+    console.log('  Viewer yang mengirim password benar tersambung tanpa persetujuan.');
+    printQuickLink(code);
+  } else {
+    console.log('  Setiap koneksi baru harus Anda setujui di terminal ini.');
+  }
   if (VIEW_ONLY) console.log('  Mode: HANYA LIHAT (input dari viewer diabaikan).');
   console.log('');
   console.log('  Tekan Ctrl+C untuk berhenti.');
+  console.log('');
+}
+
+function printQuickLink(code) {
+  const base = SERVER.replace(/\/+$/, '');
+  const link = `${base}/#code=${encodeURIComponent(code)}&password=${encodeURIComponent(PASSWORD)}`;
+  console.log('');
+  console.log('  Tautan cepat (kode + password terisi otomatis):');
+  console.log(`  ${link}`);
+  console.log('  Rahasiakan tautan ini; siapa pun yang memilikinya bisa masuk.');
   console.log('');
 }
 
@@ -143,9 +205,8 @@ function wsUrl() {
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   url.pathname = '/ws';
   const params = new URLSearchParams({ role: 'host', name: NAME });
-  if (args.code) {
-    const digits = String(args.code).replace(/\D/g, '');
-    if (digits.length >= 4) params.set('code', digits);
+  if (FIXED_CODE.length >= 4) {
+    params.set('code', FIXED_CODE);
   }
   url.search = params.toString();
   return url.toString();
@@ -212,7 +273,11 @@ function handleMessage(msg) {
 
   switch (msg.type) {
     case 'registered': {
-      status('Agent siap. Kode akses diberikan server.');
+      status(
+        FIXED_CODE
+          ? 'Agent siap. Kode akses tetap aktif.'
+          : 'Agent siap. Kode akses diberikan server.'
+      );
       printBanner(String(msg.code || ''), NAME);
       break;
     }
@@ -738,7 +803,11 @@ console.log('');
 console.log(`  FarDesk Agent v${VERSION}`);
 console.log(`  Nama PC : ${NAME}`);
 console.log(`  Server  : ${SERVER}`);
-if (PASSWORD) console.log('  Password: aktif');
+if (RAW_FIXED_CODE && !FIXED_CODE) {
+  console.log('  Peringatan: kode tetap harus tepat 6 digit. Kode acak akan dipakai.');
+}
+if (FIXED_CODE) console.log(`  Kode    : tetap ${formatCode(FIXED_CODE)}`);
+if (PASSWORD) console.log('  Password: aktif (password benar = tanpa persetujuan)');
 if (AUTO_APPROVE) console.log('  Otomatis: ya (setiap koneksi disetujui)');
 console.log('');
 
